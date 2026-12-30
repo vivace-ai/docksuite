@@ -62,12 +62,10 @@ uvicorn app.main:app --reload --port 8000
 브라우저에서 <http://127.0.0.1:8000> 을 엽니다.
 API 문서는 <http://127.0.0.1:8000/docs> 에서 바로 시험해 볼 수 있습니다.
 
-### 배포된 주소
+### 서버에 올리려면
 
-**<https://docksuite.fly.dev>** (Fly.io · 도쿄 리전)
-
-요청이 없으면 머신이 잠들기 때문에 **첫 접속은 10~30초** 걸립니다.
-배포 방법과 요금은 [05-배포.md](docs/05-배포.md) 를 보세요.
+[`Dockerfile`](Dockerfile) 하나로 Fly.io나 Cloudflare Containers에 올릴 수 있습니다.
+절차와 요금은 [05-배포.md](docs/05-배포.md) 를 보세요.
 
 > Cloudflare Workers & Pages에는 **올릴 수 없습니다** — rdkit이 Workers의
 > 파이썬 환경(Pyodide)에 없고, 의존성 182 MB가 번들 상한 64 MiB를 넘습니다.
