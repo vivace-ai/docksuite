@@ -1,0 +1,31 @@
+# 이미지에 넣지 않을 것들.
+# 이미지가 커지면 빌드·업로드가 느려지고 배포 용량을 잡아먹는다.
+
+.venv/
+.venv312/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# 내려받은 구조 캐시와 테스트로 생긴 결과 파일 — 이미지에 넣을 이유가 없다
+data/cache/
+data/results_*.csv
+
+# 문서와 로컬 실행 스크립트
+docs/
+README.md
+run.sh
+run.bat
+
+# 배포 관련 파일 자체 (이미지 안에서는 필요 없다)
+node_modules/
+src/
+wrangler.jsonc
+package.json
+package-lock.json
+Dockerfile
+.dockerignore
+
+.git/
+.DS_Store
+**/.DS_Store

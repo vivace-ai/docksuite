@@ -1,0 +1,32 @@
+# 파이썬 가상환경 — 183 MB. 각자 requirements.txt로 만들면 된다.
+.venv/
+.venv312/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Node 의존성 — 249 MB. package.json으로 복원된다.
+node_modules/
+
+# wrangler types 가 자동 생성하는 파일 (npx wrangler types 로 다시 만듦)
+worker-configuration.d.ts
+
+# 내려받은 PDB 구조 캐시 — 다시 받으면 된다
+data/cache/
+
+# 스크리닝 결과 CSV — 실행할 때마다 생기는 산출물
+data/results_*.csv
+
+# 비밀정보 — 절대 올리지 말 것
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# 맥/에디터
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+*.swp

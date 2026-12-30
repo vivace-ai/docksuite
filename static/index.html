@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DockSuite — 구조 기반 가상 스크리닝 워크벤치</title>
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <strong>DockSuite</strong>
+      <small>Structure-Based Virtual Screening Workbench</small>
+    </div>
+  </div>
+  <nav class="topmenu">
+    <span>파일</span><span>편집</span><span>작업</span><span>분석</span><span>도움말</span>
+  </nav>
+  <div class="engine-badge">
+    엔진: <b id="engineName">Mock</b> <span class="dot"></span>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- ─── 왼쪽: 워크플로 패널 ─────────────────────────────── -->
+  <aside class="panel left">
+
+    <section class="step" data-step="1">
+      <h2><i>1</i> 타깃 단백질</h2>
+      <label>PDB ID</label>
+      <div class="row">
+        <input id="pdbId" value="1IEP" maxlength="4" placeholder="예: 1IEP">
+        <button id="btnFetch" class="primary">불러오기</button>
+      </div>
+      <div class="hint">RCSB PDB에서 좌표와 메타데이터를 내려받습니다.</div>
+      <div id="targetInfo" class="infobox empty">아직 불러온 구조가 없습니다.</div>
+    </section>
+
+    <section class="step" data-step="2">
+      <h2><i>2</i> 리간드 라이브러리</h2>
+      <div class="row">
+        <button id="btnLoadLib">샘플 라이브러리</button>
+        <button id="btnSelectAll" class="ghost">전체 선택</button>
+      </div>
+      <div id="ligandList" class="liglist empty">라이브러리를 불러오세요.</div>
+      <div class="row between">
+        <label class="chk"><input type="checkbox" id="onlySelected">
+          선택한 것만 보기</label>
+        <span class="hint" style="margin:0"><span id="ligCount">0</span> 선택됨</span>
+      </div>
+    </section>
+
+    <section class="step" data-step="3">
+      <h2><i>3</i> 그리드 박스</h2>
+      <div class="grid3">
+        <label>중심 X<input id="cx" type="number" step="0.1" value="0"></label>
+        <label>중심 Y<input id="cy" type="number" step="0.1" value="0"></label>
+        <label>중심 Z<input id="cz" type="number" step="0.1" value="0"></label>
+        <label>크기 X<input id="sx" type="number" step="1" value="22"></label>
+        <label>크기 Y<input id="sy" type="number" step="1" value="22"></label>
+        <label>크기 Z<input id="sz" type="number" step="1" value="22"></label>
+      </div>
+      <div class="row">
+        <button id="btnAutoBox" class="ghost">포켓 자동 탐지</button>
+        <label class="chk"><input type="checkbox" id="showBox" checked> 박스 표시</label>
+      </div>
+      <div class="hint">공결정 리간드 무게중심을 기준으로 추정합니다.</div>
+    </section>
+
+    <section class="step" data-step="4">
+      <h2><i>4</i> 도킹 설정</h2>
+      <label>탐색 강도 (exhaustiveness) <b id="exhVal">8</b></label>
+      <input id="exh" type="range" min="1" max="32" value="8">
+      <label>포즈 개수 (num_modes) <b id="modeVal">9</b></label>
+      <input id="modes" type="range" min="1" max="20" value="9">
+      <button id="btnRun" class="primary big" disabled>스크리닝 실행</button>
+      <div id="progressWrap" class="progress hidden">
+        <div class="bar"><div id="bar" class="fill"></div></div>
+        <div id="progressText" class="hint">대기 중</div>
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ─── 가운데: 3D 뷰어 ─────────────────────────────────── -->
+  <main class="viewport">
+    <div class="viewer-toolbar">
+      <div class="seg">
+        <button class="styleBtn active" data-style="cartoon">카툰</button>
+        <button class="styleBtn" data-style="stick">스틱</button>
+        <button class="styleBtn" data-style="sphere">스페이스필</button>
+        <button class="styleBtn" data-style="surface">표면</button>
+      </div>
+      <div class="seg">
+        <button id="btnSpin" class="ghost">회전</button>
+        <button id="btnReset" class="ghost">시점 초기화</button>
+      </div>
+      <div class="coord" id="coordLabel">—</div>
+    </div>
+    <div id="viewer"></div>
+    <div class="viewer-foot">
+      <span id="viewerStatus">구조를 불러오면 여기에 표시됩니다.</span>
+    </div>
+  </main>
+
+  <!-- ─── 오른쪽: 결과 패널 ───────────────────────────────── -->
+  <aside class="panel right">
+    <div class="tabs">
+      <button class="tab active" data-tab="results">스크리닝 결과</button>
+      <button class="tab" data-tab="inter">상호작용 분석</button>
+    </div>
+
+    <section class="step tabpane" id="pane-results">
+      <h2>스크리닝 결과</h2>
+      <div class="row">
+        <input id="filter" placeholder="이름 / SMILES 검색">
+        <button id="btnCsv" class="ghost" disabled>CSV</button>
+      </div>
+      <div class="tablewrap">
+        <table id="resultTable">
+          <thead>
+            <tr>
+              <th data-sort="rank">#</th>
+              <th data-sort="name">화합물</th>
+              <th data-sort="affinity">ΔG<small>kcal/mol</small></th>
+              <th data-sort="ligand_efficiency">LE</th>
+              <th data-sort="mol_weight">MW</th>
+              <th data-sort="logp">logP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="placeholder"><td colspan="6">결과가 없습니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="summary" class="summary hidden"></div>
+    </section>
+
+    <!-- ── 상호작용 분석 탭 ─────────────────────────────────── -->
+    <section class="step tabpane hidden" id="pane-inter">
+      <h2>단백질–리간드 상호작용</h2>
+
+      <div class="seg full">
+        <button class="srcBtn active" data-src="cocrystal">공결정 리간드</button>
+        <button class="srcBtn" data-src="docked">스크리닝 화합물</button>
+      </div>
+
+      <!-- 공결정: PDB에 좌표가 들어 있는 리간드 -->
+      <div id="srcCocrystal">
+        <label>분석할 리간드</label>
+        <select id="interLigand" class="sel"></select>
+      </div>
+
+      <!-- 도킹: SMILES에서 3D 구조를 만들어 포켓에 넣는다 -->
+      <div id="srcDocked" class="hidden">
+        <label>도킹할 화합물</label>
+        <select id="poseLigand" class="sel"></select>
+        <button id="btnDock" class="primary big">도킹 실행</button>
+        <div id="poseProgress" class="progress hidden">
+          <div class="bar"><div id="poseBar" class="fill"></div></div>
+          <div id="poseText" class="hint">대기 중</div>
+        </div>
+        <div class="warnbox">
+          SMILES에는 좌표가 없어 포즈를 직접 탐색합니다. 1IEP 이매티닙
+          재도킹 기준 4회 중 1~2회만 결정 구조에 근접(RMSD 3 Å 이내)했고,
+          나머지는 엉뚱한 자리를 찾았습니다. 아래 공결정 분석과 달리
+          <b>포즈가 틀릴 수 있다</b>는 전제로 보셔야 합니다.
+        </div>
+      </div>
+
+      <div id="interMeta" class="hint">구조를 먼저 불러오세요.</div>
+
+      <div id="interEnergy" class="energybox hidden"></div>
+      <div id="interLegend" class="legend hidden"></div>
+
+      <div class="tablewrap short">
+        <table id="interTable">
+          <thead>
+            <tr>
+              <th>종류</th><th>잔기</th><th>원자</th><th>거리<small>Å</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="placeholder"><td colspan="4">리간드를 고르세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="sub">잔기별 에너지 기여</h2>
+      <div class="tablewrap short">
+        <table id="resTable">
+          <thead>
+            <tr><th>잔기</th><th>ΔG 기여<small>kcal/mol</small></th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr class="placeholder"><td colspan="3">리간드를 고르세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hint" id="interNote"></div>
+    </section>
+  </aside>
+
+</div>
+
+<footer class="statusbar">
+  <span id="statusMsg">준비됨</span>
+  <span class="spacer"></span>
+  <span>목업 데모 · 점수는 모의 계산값입니다</span>
+</footer>
+
+<script src="/js/viewer.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# 실행에 필요한 패키지
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+
+# 상호작용 분석과 에너지 계산에 쓴다
+numpy>=1.26               # Vina 채점 함수, 기하 계산 (전부 벡터 연산)
+rdkit>=2024.3.5           # 결합 차수 인식, SMILES -> 3D 좌표, 토션 트리
+
+# ── 더 정확한 도킹으로 바꿀 때 (선택) ──────────────────────
+# 지금은 app/services/posing.py가 직접 구현한 몬테카를로+기울기 탐색을
+# 쓴다. 포즈 정확도가 모자라므로, 실전에서는 아래를 설치해
+# docking.py의 VinaEngine을 연결하는 쪽이 낫다.
+# vina>=1.2.5              # AutoDock Vina 파이썬 바인딩 (Boost 필요)
+# meeko>=0.6               # PDBQT 변환 (Vina 입력 형식)
+# pdbfixer>=1.10           # 결측 원자/수소 보충
+# openmm>=8.1              # 에너지 최소화, 분자동역학
+# prolif>=2.0              # 단백질-리간드 상호작용 지문

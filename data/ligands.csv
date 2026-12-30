@@ -1,0 +1,21 @@
+ligand_id,name,smiles,note
+LIG-001,Imatinib,Cc1ccc(cc1Nc1nccc(n1)-c1cccnc1)NC(=O)c1ccc(CN2CCN(C)CC2)cc1,ABL1 키나아제 억제제
+LIG-002,Dasatinib,Cc1nc(Nc2ncc(s2)C(=O)Nc2c(C)cccc2Cl)cc(n1)N1CCN(CCO)CC1,2세대 BCR-ABL 억제제
+LIG-003,Gefitinib,COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1OCCCN1CCOCC1,EGFR 억제제
+LIG-004,Erlotinib,C#Cc1cccc(Nc2ncnc3cc(OCCOC)c(OCCOC)cc23)c1,EGFR 억제제
+LIG-005,Sorafenib,CNC(=O)c1cc(Oc2ccc(NC(=O)Nc3ccc(Cl)c(c3)C(F)(F)F)cc2)ccn1,다중 키나아제 억제제
+LIG-006,Sunitinib,CCN(CC)CCNC(=O)c1c(C)[nH]c(/C=C2\C(=O)Nc3ccc(F)cc32)c1C,VEGFR/PDGFR 억제제
+LIG-007,Methotrexate,CN(Cc1cnc2nc(N)nc(N)c2n1)c1ccc(cc1)C(=O)N[C@@H](CCC(=O)O)C(=O)O,DHFR 억제제
+LIG-008,Tamoxifen,CC/C(=C(\c1ccccc1)c1ccc(OCCN(C)C)cc1)c1ccccc1,에스트로젠 수용체 조절제
+LIG-009,Warfarin,CC(=O)CC(c1ccccc1)c1c(O)c2ccccc2oc1=O,VKORC1 억제제
+LIG-010,Quercetin,O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12,천연물 플라보노이드
+LIG-011,Resveratrol,Oc1ccc(/C=C/c2cc(O)cc(O)c2)cc1,천연물 스틸벤
+LIG-012,Curcumin,COc1cc(/C=C/C(=O)CC(=O)/C=C/c2ccc(O)c(OC)c2)ccc1O,천연물 폴리페놀
+LIG-013,Aspirin,CC(=O)Oc1ccccc1C(=O)O,COX 억제제 (저분자 대조군)
+LIG-014,Ibuprofen,CC(C)Cc1ccc(cc1)C(C)C(=O)O,COX 억제제
+LIG-015,Paracetamol,CC(=O)Nc1ccc(O)cc1,해열진통제
+LIG-016,Caffeine,Cn1cnc2c1c(=O)n(C)c(=O)n2C,아데노신 수용체 길항제
+LIG-017,Nicotine,CN1CCC[C@H]1c1cccnc1,nAChR 작용제
+LIG-018,Dopamine,NCCc1ccc(O)c(O)c1,내인성 신경전달물질
+LIG-019,Metformin,CN(C)C(=N)NC(=N)N,소분자 음성 대조군
+LIG-020,Benzene,c1ccccc1,프래그먼트 수준 대조군

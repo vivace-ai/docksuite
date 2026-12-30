@@ -1,0 +1,55 @@
+# DockSuite — Fly.io 배포 설정
+#
+# 같은 Dockerfile을 그대로 쓴다. Cloudflare용 파일(wrangler.jsonc, src/)은
+# 이 배포에서는 쓰이지 않지만, 나중에 Workers Paid로 올릴 때를 위해 남겨 둔다.
+
+app = "docksuite"
+
+# 서울에서 가장 가까운 Fly 리전은 도쿄(nrt)다.
+# 가장 싼 리전은 미국 애슈번(iad)이지만 한국에서 느리다.
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # 컨테이너 안에서 os.cpu_count()는 호스트 코어 수를 돌려주는 일이 많다.
+  # 머신의 vCPU 수와 같게 못박지 않으면 프로세스가 과하게 떠서 메모리가 터진다.
+  DOCKSUITE_WORKERS = "1"
+
+  # 도킹 탐색량 상한. 1마다 실제 탐색 20회가 돌아간다.
+  # 공유 CPU에서는 8(=160회)도 1~2분 걸리므로 더 올리지 않는다.
+  DOCKSUITE_MAX_EXHAUSTIVENESS = "8"
+
+[http_service]
+  # Dockerfile의 EXPOSE / uvicorn --port 와 같아야 한다.
+  internal_port = 8080
+  force_https = true
+
+  # 비용의 핵심. 요청이 없으면 머신을 재우고, 요청이 오면 깨운다.
+  # 자는 동안에는 루트 파일시스템 값($0.15/GB/월)만 나간다.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  # 작업 상태를 파이썬 메모리(dict)에 들고 있어서, 진행률을 묻는 요청이
+  # 다른 머신으로 가면 "그런 작업 ID가 없습니다"(404)가 난다.
+  # 머신을 늘리려면 작업 상태를 외부 저장소로 먼저 빼야 한다.
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+  # 서버가 살아 있는지 확인하는 경로. app/main.py에 추가해 둔 것.
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "60s"   # 파이썬+rdkit 기동이 느려서 넉넉히 준다
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  # 실측: 기동 85 MiB, 상호작용 분석 104 MiB, 도킹 중 최대 138 MiB.
+  # 1 GB면 넉넉하다. 메모리가 아니라 CPU가 병목이다.
+  size = "shared-cpu-1x"
+  memory = "1gb"
